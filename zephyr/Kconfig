@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+config AIFES
+	bool "AIfES machine learning framework"
+	help
+	  AIfES (Artificial Intelligence for Embedded Systems) by Fraunhofer IMS.
+	  Pure C neural network framework with inference and on-device
+	  training (dense networks and CNNs, f32/q31/q7).
+
+	  AIfES is dual licensed: AGPL-3.0, or a commercial license from
+	  Fraunhofer IMS. Linking it into your firmware puts the firmware
+	  under the AGPL-3.0 unless you hold a commercial license.
+
+if AIFES
+
+config AIFES_CNN
+	bool "CNN layers (Conv2D, MaxPool2D, BatchNorm, Reshape)"
+	default y
+	help
+	  Build the convolutional layers. Disable to save flash if you only
+	  use dense networks.
+
+config AIFES_CMSIS_F32
+	bool "Use CMSIS-DSP for f32 matrix multiplication"
+	depends on CPU_CORTEX_M
+	depends on ZEPHYR_CMSIS_DSP_MODULE
+	select CMSIS_DSP
+	select CMSIS_DSP_MATRIX
+	help
+	  Build the *_cmsis f32 functions (aimath_f32_cmsis_*,
+	  ailayer_dense_f32_cmsis) on top of Zephyr's cmsis-dsp module.
+	  Speeds up dense layer inference. The backward pass still uses the
+	  default C implementation.
+
+config AIFES_PRINTING
+	bool "Debug printing via printk"
+	depends on PRINTK
+	help
+	  Enables AIfES log, error and print_model_structure() output through
+	  printk. Floats are printed with three decimals; with
+	  CONFIG_CBPRINTF_FP_SUPPORT the format string from AIfES is used.
+
+config AIFES_SHAPE_CHECKS
+	bool "Tensor shape checks"
+	default y
+	help
+	  Check tensor shapes before math operations (AIDEBUG_SHAPE_CHECKS).
+	  Disable to save a little flash and time once your model works.
+
+config AIFES_GENERAL_CHECKS
+	bool "General runtime checks"
+	default y
+	help
+	  Additional runtime checks inside AIfES (AIDEBUG_GENERAL_CHECKS).
+
+endif # AIFES

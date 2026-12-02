@@ -25,6 +25,23 @@
 #ifndef AIFES_CONFIG
 #define AIFES_CONFIG
 
+#if defined(__ZEPHYR__)
+// Zephyr: everything is configured with Kconfig (see zephyr/Kconfig).
+// The CONFIG_* symbols are visible here because Zephyr passes autoconf.h to every source file.
+#   include <stdbool.h>
+#   if defined(CONFIG_AIFES_PRINTING)
+#       define AIDEBUG_ENABLE_PRINTING  // printk backend: zephyr/aifes_zephyr_print.c
+#   endif
+#   if defined(CONFIG_AIFES_CMSIS_F32)
+#       define AIFES_WITH_CMSIS         // Zephyr cmsis-dsp module
+#   endif
+#   if defined(CONFIG_AIFES_SHAPE_CHECKS)
+#       define AIDEBUG_SHAPE_CHECKS
+#   endif
+#   if defined(CONFIG_AIFES_GENERAL_CHECKS)
+#       define AIDEBUG_GENERAL_CHECKS
+#   endif
+#else // !__ZEPHYR__ (original AIfES for Arduino configuration)
 #if defined __has_include
 #    if __has_include (<Arduino.h>)
 #        include <stdbool.h> // Avoid errors: https://forum.arduino.cc/t/unknown-type-name-bool/942281
@@ -51,6 +68,7 @@
 
 #define AIDEBUG_SHAPE_CHECKS /**< Enable checking for tensor shapes before performing math operations on them */
 #define AIDEBUG_GENERAL_CHECKS /**< Enable general checks for all kind of situations */
+#endif // __ZEPHYR__
 
 #define AIFES_MEMORY_ALIGNMENT  sizeof(int) /** Set the memory alignment size used by AIfES functions when distributing or calculating memory */
 #define AIFES_ALIGN_INTEGER(variable, alignment)  while(variable % alignment != 0) variable ++		/** Define the code to align a variable in memory (e.g. a pointer) to the given size */

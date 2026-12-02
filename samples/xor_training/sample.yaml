@@ -1,0 +1,29 @@
+sample:
+  name: AIfES XOR training
+  description: Train a small neural network on the device with AIfES
+common:
+  tags:
+    - aifes
+    - ml
+  min_ram: 16
+  harness: console
+  harness_config:
+    type: one_line
+    regex:
+      - "XOR training: PASS"
+tests:
+  sample.aifes.xor_training:
+    integration_platforms:
+      - native_sim
+      - qemu_cortex_m3
+  sample.aifes.xor_training.printing:
+    extra_configs:
+      - CONFIG_AIFES_PRINTING=y
+    integration_platforms:
+      - native_sim
+  sample.aifes.xor_training.cmsis:
+    filter: CONFIG_CPU_CORTEX_M
+    extra_configs:
+      - CONFIG_AIFES_CMSIS_F32=y
+    integration_platforms:
+      - qemu_cortex_m3
